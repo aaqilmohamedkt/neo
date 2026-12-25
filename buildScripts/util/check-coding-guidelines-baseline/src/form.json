@@ -38,7 +38,7 @@
   "src/form/field/Picker.mjs": {
     "max-positional-params": ["Picker.onKeyDownEnter"],
     "method-order": ["Picker.hidePicker","Picker.toJSON"],
-    "prefer-me-alias": ["Picker.afterSetMounted","Picker.afterSetTheme","Picker.applyParentTheme","Picker.onAppMouseDown","Picker.onKeyDownEnter"]
+    "prefer-me-alias": ["Picker.afterSetMounted","Picker.afterSetTheme","Picker.applyParentTheme","Picker.onAppMouseDown"]
   },
   "src/form/field/Text.mjs": {
     "max-positional-params": ["Text.removeTrigger"],

@@ -614,18 +614,25 @@ class ComboBox extends Picker {
     }
 
     /**
+     * @summary Filters the picker list store and opens the picker while the field is interactive.
+     *
      * All routes which expect to open the picker route through here. This updates the
      * filter and ensures that the picker is visible and reflecting the state of the filter.
      *
      * Input event processing passes the current input field value in as the filter value.
      *
      * Invocation of the expand trigger passes `null` so as to clear filtering.
-     * @private
      * @param {String|null} value The value to filter the picker by
+     * @private
      */
     doFilter(value) {
-        let me       = this,
-            {picker} = me,
+        let me = this;
+
+        if (me.disabled || me.readOnly) {
+            return
+        }
+
+        let {picker} = me,
             store    = me.listStore,
             record   = me.value,
             filter   = store.getFilter(me.displayField, null);

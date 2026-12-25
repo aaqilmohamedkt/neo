@@ -135,6 +135,20 @@ class Picker extends Text {
     }
 
     /**
+     * @summary Hides an open floating picker when the field becomes disabled.
+     * @param {Boolean} value    The new disabled state
+     * @param {Boolean} oldValue The previous disabled state
+     * @protected
+     */
+    afterSetDisabled(value, oldValue) {
+        super.afterSetDisabled(value, oldValue);
+
+        if (value && this.pickerIsMounted) {
+            this.hidePicker()
+        }
+    }
+
+    /**
      * Triggered after the mounted config got changed. Unmounting closes an open picker via `hidePicker()`
      * @param {Boolean} value
      * @param {Boolean} oldValue
@@ -150,6 +164,20 @@ class Picker extends Text {
         }
 
         super.afterSetMounted(value, oldValue)
+    }
+
+    /**
+     * @summary Hides an open floating picker when the field becomes read-only.
+     * @param {Boolean} value    The new read-only state
+     * @param {Boolean} oldValue The previous read-only state
+     * @protected
+     */
+    afterSetReadOnly(value, oldValue) {
+        super.afterSetReadOnly(value, oldValue);
+
+        if (value && this.pickerIsMounted) {
+            this.hidePicker()
+        }
     }
 
     /**
@@ -312,7 +340,8 @@ class Picker extends Text {
     }
 
     /**
-     * @param {Object} data
+     * @summary Opens the picker on focus when configured and the field is interactive.
+     * @param {Object} data Focus event payload
      * @protected
      */
     onFocusEnter(data) {
@@ -320,7 +349,7 @@ class Picker extends Text {
 
         let me = this;
 
-        me.showPickerOnFocus && me.showPicker()
+        !me.disabled && !me.readOnly && me.showPickerOnFocus && me.showPicker()
     }
 
     /**
@@ -335,33 +364,42 @@ class Picker extends Text {
     }
 
     /**
-     * @param {Object} data
+     * @summary Toggles the picker on input click for non-editable interactive fields.
+     * @param {Object} data Click event payload
      */
     onInputClick(data) {
-        !this.editable && this.togglePicker()
+        let me = this;
+
+        !me.disabled && !me.readOnly && !me.editable && me.togglePicker()
     }
 
     /**
+     * @summary Opens a closed picker on Alt+ArrowDown while the field is interactive.
+     *
      * Alt+ArrowDown opens the closed picker: the key the WAI-ARIA combobox and date-picker patterns name, and the one
      * that is free everywhere. Plain ArrowDown steps the focused segment of a date or time input, and Enter may belong
      * to the field's host ({@link #showPickerOnEnter}). The picker takes focus as it mounts, and `main.DomEvents` cancels
      * the combination's native default on picker inputs.
-     * @param {Object} data
+     * @param {Object} data Keydown event payload
      * @protected
      */
     onKeyDownDown(data) {
-        data.altKey && !this.pickerIsMounted && this.showPicker()
+        let me = this;
+
+        !me.disabled && !me.readOnly && data.altKey && !me.pickerIsMounted && me.showPicker()
     }
 
     /**
-     * Opens the closed picker, unless {@link #showPickerOnEnter} leaves Enter to the field's host.
-     * @param {Object} data
-     * @param {Function} [callback]
-     * @param {Object} [callbackScope]
+     * @summary Opens a closed picker on Enter when allowed and the field is interactive.
+     * @param {Object}   data            Keydown event payload
+     * @param {Function} [callback]      Optional callback forwarded to {@link #showPicker}
+     * @param {Object}   [callbackScope] Optional scope for `callback`
      * @protected
      */
     onKeyDownEnter(data, callback, callbackScope) {
-        !this.pickerIsMounted && this.showPickerOnEnter && this.showPicker(callback, callbackScope)
+        let me = this;
+
+        !me.disabled && !me.readOnly && !me.pickerIsMounted && me.showPickerOnEnter && me.showPicker(callback, callbackScope)
     }
 
     /**
@@ -412,12 +450,18 @@ class Picker extends Text {
     }
 
     /**
-     * @summary Synchronizes the floating picker's theme and mounts it visibly.
+     * @summary Synchronizes the floating picker's theme and mounts it visibly when the field is interactive.
      */
     showPicker() {
-        let picker = this.getPicker();
+        let me = this;
 
-        this.syncPickerTheme();
+        if (me.disabled || me.readOnly) {
+            return
+        }
+
+        let picker = me.getPicker();
+
+        me.syncPickerTheme();
         picker.hidden = false
     }
 
@@ -461,16 +505,17 @@ class Picker extends Text {
     }
 
     /**
-     * @summary Toggles floating picker visibility, syncing its effective theme before opening.
+     * @summary Toggles floating picker visibility, always permitting closing while blocking opening when disabled or read-only.
      */
     togglePicker() {
-        let picker = this.getPicker();
+        let me       = this,
+            {picker} = me;
 
-        if (picker.hidden) {
-            this.syncPickerTheme()
+        if (picker?.hidden === false) {
+            picker.hidden = true
+        } else if (!me.disabled && !me.readOnly) {
+            me.showPicker()
         }
-
-        picker.hidden = !picker.hidden
     }
 
     /**
